@@ -1,11 +1,12 @@
 package com.akashvgnair.vetClinic.oops
 
-class Owner(firstName: String, lastName: String, val email: String) {
-    val fullName: String = "$firstName $lastName"
+class Owner(val firstName: String, val lastName: String, val email: String, phone: String) {
+    val fullName: String
+        get() =  "$firstName $lastName"
 
-    var phone: String = ""
+    var phone = phone.filter { it.isDigit() }
         set(value) {
-            field = value.replace("\\D".toRegex(), "")
+            field = value.filter { it.isDigit() }
         }
 
     override fun toString(): String {
