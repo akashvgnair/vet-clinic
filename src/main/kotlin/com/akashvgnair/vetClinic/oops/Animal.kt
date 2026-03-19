@@ -1,15 +1,21 @@
 package com.akashvgnair.vetClinic.oops
 
-open class Animal(val name: String, val species: String, val breed: String, val age: Int, private var weight: Double) {
+import java.util.UUID
+
+open class Animal(val name: String, val species: String, val breed: String, val age: Int, private var weight: Double) :
+    Printable {
     init {
         println(toString())
     }
+
+    val id: String = UUID.randomUUID().toString()
 
     private val medicalNotes: MutableList<String> = mutableListOf()
 
     fun addNote(note: String) {
         medicalNotes.add(note)
     }
+
 
     fun getNotes(): List<String> = medicalNotes.toList()
 
@@ -24,6 +30,9 @@ open class Animal(val name: String, val species: String, val breed: String, val 
     }
 
     open fun speak(): String = "..."
+    override fun printSummary() {
+        println(toString())
+    }
 }
 
 class Dog(
@@ -32,13 +41,13 @@ class Dog(
     age: Int,
     weight: Double,
     vaccinated: Boolean,
-    ) : Animal(name, "Dog", breed, age, weight) {
+) : Animal(name, "Dog", breed, age, weight) {
 
     private var isVaccinated: Boolean = vaccinated
 
     fun getIsVaccinated(): Boolean = isVaccinated
     fun putVaccination() {
-        if(isVaccinated) throw IllegalArgumentException("Dog already vaccinated")
+        if (isVaccinated) throw IllegalArgumentException("Dog already vaccinated")
         isVaccinated = true
     }
 
@@ -72,3 +81,10 @@ class Reptile(
 ) : Animal(name, "Crocodile", breed, age, weight) {
     override fun speak(): String = "Arghhhh!"
 }
+
+fun printAnimals(animals: List<out Animal>) {
+    for (animal in animals) {
+        animal.printSummary()
+    }
+}
+

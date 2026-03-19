@@ -1,15 +1,28 @@
 import com.akashvgnair.vetClinic.oops.Animal
+import com.akashvgnair.vetClinic.oops.Appointment
+import com.akashvgnair.vetClinic.oops.AppointmentType
+import com.akashvgnair.vetClinic.oops.Billable
 import com.akashvgnair.vetClinic.oops.Bird
+import com.akashvgnair.vetClinic.oops.Cage
 import com.akashvgnair.vetClinic.oops.Cat
 import com.akashvgnair.vetClinic.oops.Dog
+import com.akashvgnair.vetClinic.oops.MedicalRecord
 import com.akashvgnair.vetClinic.oops.Owner
+import com.akashvgnair.vetClinic.oops.PaymentResult
+import com.akashvgnair.vetClinic.oops.Printable
 import com.akashvgnair.vetClinic.oops.Receptionist
 import com.akashvgnair.vetClinic.oops.Reptile
 import com.akashvgnair.vetClinic.oops.StaffMember
 import com.akashvgnair.vetClinic.oops.Technician
+import com.akashvgnair.vetClinic.oops.Treatment
 import com.akashvgnair.vetClinic.oops.VetClinic
+import com.akashvgnair.vetClinic.oops.VetClinicRegistry
 import com.akashvgnair.vetClinic.oops.Veterinarian
 import com.akashvgnair.vetClinic.oops.Weight
+import com.akashvgnair.vetClinic.oops.handlePayment
+import com.akashvgnair.vetClinic.oops.printAnimals
+import com.akashvgnair.vetClinic.oops.toFixed
+import com.akashvgnair.vetClinic.oops.totalCost
 
 fun main() {
     val animal = Animal("Tommy", "Dog", "Labrador", 10, 15.5)
@@ -35,15 +48,16 @@ fun main() {
     println(weight)
 
     val dog = Dog("Tommy", "Doberman", 10, 10.23, false)
+    val cat = Cat("Ginger", "Persian", 3, 4.4)
     dog.addNote("Good health")
     val animals: List<Animal> = listOf(
         dog,
-        Cat("Ginger", "Persian", 3, 4.4),
+        cat,
         Reptile("Jack", "Salt water", 45, 100.34),
         Bird("Daisy", "Parrot", 3, 1.23, true)
     )
 
-    for (animal in animals ) {
+    for (animal in animals) {
         println(animal.speak())
         println(animal.getNotes())
     }
@@ -57,7 +71,137 @@ fun main() {
         Technician("Mike", "333")
     )
 
-    for(staff in staffs) {
+    for (staff in staffs) {
         println(staff.role())
     }
+
+    val appointment1 = Appointment(
+        description = "Appointment for dog",
+        isScheduled = true,
+        animal = dog,
+        staff = vet,
+        dateTime = "2025-12-14",
+        appointmentType = AppointmentType.SURGERY
+    )
+
+    val treatment1 = Treatment(
+        description = "Treatment for the dog",
+        name = "Leg surgery",
+        medication = "Pain medication for dogs",
+        dosage = "Medium intensity dosage",
+        cost = 100.21
+    )
+
+    val treatment2 = Treatment(
+        description = "Treatment for the same dog",
+        name = "Eye surgery",
+        medication = "Eye gel for dogs",
+        dosage = "Low intensity dosage",
+        cost = 67.2
+    )
+
+    val billables: List<Billable> = listOf(
+        appointment1, treatment1, treatment2
+    )
+
+    val printables: List<Printable> = listOf(dog, appointment1, treatment1, treatment2, owner)
+
+    var totalCost = 0.0
+    for (billable in billables) {
+        totalCost += billable.calculateCost()
+        println(billable.description)
+    }
+    println("Total cost of the billing is $totalCost")
+
+    for (printable in printables) {
+        printable.printSummary()
+    }
+
+    println("=================")
+    val record1 = MedicalRecord(
+        animal = dog,
+        date = "2025-03-18",
+        diagnosis = "foot medicine",
+        treatment = treatment1
+    )
+
+    val (anim, date, diag, treat) = record1.copy(date = "2025-01-09")
+    println("Animal $anim, date: $date, diagnosis: $diag, treatment: $treat")
+
+
+    val successfulPayment = PaymentResult.Success("wdfe-wrgweg-qegqw-134")
+    val insufficientFunds = PaymentResult.InsufficientFunds(30.0)
+    val transactionDeclined = PaymentResult.Declined("User declined transaction")
+
+    handlePayment(successfulPayment)
+    handlePayment(insufficientFunds)
+    handlePayment(transactionDeclined)
+
+
+    VetClinicRegistry.registerClinic(
+        VetClinic(
+            name = "Clinic 1",
+            address = "Address 1"
+        )
+    )
+
+    VetClinicRegistry.registerClinic(
+        VetClinic(
+            name = "Clinic 2",
+            address = "Address 2"
+        )
+    )
+
+    VetClinicRegistry.registerClinic(
+        VetClinic(
+            name = "Clinic 3",
+            address = "Address 3"
+        )
+    )
+
+    val clinic: VetClinic? = VetClinicRegistry.findByName("Clinic 3")
+    clinic?.let {
+        println(clinic)
+    }
+
+    val clinicNotFound: VetClinic? = VetClinicRegistry.findByName("Clinic 4")
+    println(clinicNotFound)
+
+    val appointment2 = Appointment(
+        description = "Appointment for dog",
+        isScheduled = true,
+        animal = dog,
+        staff = vet,
+        dateTime = "2025-12-15",
+        appointmentType = AppointmentType.EMERGENCY
+    )
+
+    println(appointment1)
+    println(appointment2)
+
+    val cost = totalCost(billables).toFixed(2)
+    println("Total cost for billable items: $cost")
+
+
+    val ageComparator: Comparator<Animal> = Comparator { a, b -> a.age - b.age }
+
+    val dogs: List<Dog> = listOf(
+        Dog("Rex", "Labrador", 8, 30.0, true),
+        Dog("Puppy", "Beagle", 1, 5.0, false),
+        Dog("Old Boy", "Poodle", 14, 12.0, true)
+    )
+
+    val sorted = dogs.sortedWith(ageComparator)
+    printAnimals(sorted)
+
+    println("===================")
+
+    val dogCage: Cage<Dog> = Cage()
+    println(dogCage.isEmpty())
+    dogCage.place(dog)
+    println(dogCage.isEmpty())
+    println(dogCage.peek())
+    dogCage.remove()
+    println(dogCage.isEmpty())
+    println(dogCage.peek())
 }
