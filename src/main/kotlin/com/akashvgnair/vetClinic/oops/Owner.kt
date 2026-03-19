@@ -1,6 +1,7 @@
 package com.akashvgnair.vetClinic.oops
 
 import java.util.UUID
+import kotlin.properties.Delegates
 
 class Owner(val firstName: String, val lastName: String, val email: String, phone: String) : Printable {
     class Wallet(private var balance: Double) {
@@ -25,6 +26,11 @@ class Owner(val firstName: String, val lastName: String, val email: String, phon
         set(value) {
             field = value.filter { it.isDigit() }
         }
+
+    var address: String by Delegates.observable("Unset") {
+        _, oldValue, newValue ->
+        println("Address changed from old Address: $oldValue to New Address: $newValue")
+    }
 
     override fun printSummary() {
         println(toString())

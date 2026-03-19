@@ -1,17 +1,21 @@
 import com.akashvgnair.vetClinic.oops.Animal
 import com.akashvgnair.vetClinic.oops.Appointment
+import com.akashvgnair.vetClinic.oops.AppointmentReminder
 import com.akashvgnair.vetClinic.oops.AppointmentType
 import com.akashvgnair.vetClinic.oops.Billable
 import com.akashvgnair.vetClinic.oops.Bird
 import com.akashvgnair.vetClinic.oops.Cage
 import com.akashvgnair.vetClinic.oops.Cat
 import com.akashvgnair.vetClinic.oops.Dog
+import com.akashvgnair.vetClinic.oops.EmailSender
+import com.akashvgnair.vetClinic.oops.MedicalHistory
 import com.akashvgnair.vetClinic.oops.MedicalRecord
 import com.akashvgnair.vetClinic.oops.Owner
 import com.akashvgnair.vetClinic.oops.PaymentResult
 import com.akashvgnair.vetClinic.oops.Printable
 import com.akashvgnair.vetClinic.oops.Receptionist
 import com.akashvgnair.vetClinic.oops.Reptile
+import com.akashvgnair.vetClinic.oops.SmsSender
 import com.akashvgnair.vetClinic.oops.StaffMember
 import com.akashvgnair.vetClinic.oops.Technician
 import com.akashvgnair.vetClinic.oops.Treatment
@@ -204,4 +208,23 @@ fun main() {
     dogCage.remove()
     println(dogCage.isEmpty())
     println(dogCage.peek())
+
+
+    println("==============")
+    val emailAppointmentReminder = AppointmentReminder(EmailSender)
+    emailAppointmentReminder.send("Good morning", "Akash Venugopal")
+
+    val smsAppointmentReminder = AppointmentReminder(SmsSender)
+    smsAppointmentReminder.send("Good morning", "Akash Venugopal")
+
+    val medicalHistory = MedicalHistory(dog)
+    medicalHistory.printSummary()
+
+    println(clinic?.expensiveReport)
+    println(clinic?.expensiveReport)
+
+    owner.address = "LA"
+    owner.address = "New york"
+
+
 }
