@@ -2,15 +2,17 @@ package com.akashvgnair.vetClinic.oops
 
 import java.util.UUID
 
-open class Animal(val name: String, val species: String, val breed: String, val age: Int, private var weight: Double) :
+typealias AnimalId = String
+open class Animal(val name: String, val species: String, val breed: String, val age: Int, private var weight: Double, var ownerId: OwnerId?) :
     Printable {
+    val id: AnimalId = UUID.randomUUID().toString()
+    private val medicalNotes: MutableList<String> = mutableListOf()
+
     init {
         println(toString())
+        AnimalRepository.save(this)
     }
 
-    val id: String = UUID.randomUUID().toString()
-
-    private val medicalNotes: MutableList<String> = mutableListOf()
 
     fun addNote(note: String) {
         medicalNotes.add(note)
@@ -41,7 +43,8 @@ class Dog(
     age: Int,
     weight: Double,
     vaccinated: Boolean,
-) : Animal(name, "Dog", breed, age, weight) {
+    ownerId: OwnerId?
+) : Animal(name, "Dog", breed, age, weight, ownerId) {
 
     private var isVaccinated: Boolean = vaccinated
 
@@ -60,7 +63,8 @@ class Bird(
     age: Int,
     weight: Double,
     val canFly: Boolean,
-) : Animal(name, "Bird", breed, age, weight) {
+    ownerId: OwnerId?
+) : Animal(name, "Bird", breed, age, weight, ownerId) {
     override fun speak(): String = "Chirp chirp"
 }
 
@@ -69,7 +73,8 @@ class Cat(
     breed: String,
     age: Int,
     weight: Double,
-) : Animal(name, "Cat", breed, age, weight) {
+    ownerId: OwnerId?
+) : Animal(name, "Cat", breed, age, weight, ownerId) {
     override fun speak(): String = "Meow meow"
 }
 
@@ -78,7 +83,8 @@ class Reptile(
     breed: String,
     age: Int,
     weight: Double,
-) : Animal(name, "Crocodile", breed, age, weight) {
+    ownerId: OwnerId?
+) : Animal(name, "Crocodile", breed, age, weight, ownerId) {
     override fun speak(): String = "Arghhhh!"
 }
 
@@ -88,3 +94,4 @@ fun printAnimals(animals: List<out Animal>) {
     }
 }
 
+fun Animal.isElderly(): Boolean = this.age > 10

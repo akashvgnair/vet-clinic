@@ -1,4 +1,5 @@
 import com.akashvgnair.vetClinic.oops.Animal
+import com.akashvgnair.vetClinic.oops.AnimalRepository
 import com.akashvgnair.vetClinic.oops.Appointment
 import com.akashvgnair.vetClinic.oops.AppointmentReminder
 import com.akashvgnair.vetClinic.oops.AppointmentType
@@ -10,6 +11,7 @@ import com.akashvgnair.vetClinic.oops.Dog
 import com.akashvgnair.vetClinic.oops.EmailSender
 import com.akashvgnair.vetClinic.oops.MedicalHistory
 import com.akashvgnair.vetClinic.oops.MedicalRecord
+import com.akashvgnair.vetClinic.oops.Money
 import com.akashvgnair.vetClinic.oops.Owner
 import com.akashvgnair.vetClinic.oops.PaymentResult
 import com.akashvgnair.vetClinic.oops.Printable
@@ -24,12 +26,19 @@ import com.akashvgnair.vetClinic.oops.VetClinicRegistry
 import com.akashvgnair.vetClinic.oops.Veterinarian
 import com.akashvgnair.vetClinic.oops.Weight
 import com.akashvgnair.vetClinic.oops.handlePayment
+import com.akashvgnair.vetClinic.oops.isElderly
+import com.akashvgnair.vetClinic.oops.numberOfPets
 import com.akashvgnair.vetClinic.oops.printAnimals
 import com.akashvgnair.vetClinic.oops.toFixed
+import com.akashvgnair.vetClinic.oops.toTitleCase
 import com.akashvgnair.vetClinic.oops.totalCost
+import com.akashvgnair.vetClinic.oops.totalRevenue
+import java.math.BigDecimal
+import java.util.Currency
 
 fun main() {
-    val animal = Animal("Tommy", "Dog", "Labrador", 10, 15.5)
+    val owner = Owner("Mark", "Adams", "mark.adams@example.com", "+999abc_.3,949249nedge-=")
+    val animal = Animal("Tommy", "Dog", "Labrador", 10, 15.5, owner.id)
     animal.addNote("Healthy")
     animal.addNote("Eating well")
     println(animal.getNotes())
@@ -37,7 +46,6 @@ fun main() {
     animal.updateWeight(16.89)
     println(animal.getWeightInKg())
 
-    val owner = Owner("Mark", "Adams", "mark.adams@example.com", "+999abc_.3,949249nedge-=")
     val wallet = owner.wallet
     wallet.deposit(1000.00)
     wallet.withdraw(500.00)
@@ -51,14 +59,14 @@ fun main() {
     println(clinicWithAddress)
     println(weight)
 
-    val dog = Dog("Tommy", "Doberman", 10, 10.23, false)
-    val cat = Cat("Ginger", "Persian", 3, 4.4)
+    val dog = Dog("Tommy", "Doberman", 10, 10.23, false, owner.id)
+    val cat = Cat("Ginger", "Persian", 3, 4.4, owner.id)
     dog.addNote("Good health")
     val animals: List<Animal> = listOf(
         dog,
         cat,
-        Reptile("Jack", "Salt water", 45, 100.34),
-        Bird("Daisy", "Parrot", 3, 1.23, true)
+        Reptile("Jack", "Salt water", 45, 100.34, owner.id),
+        Bird("Daisy", "Parrot", 3, 1.23, true, owner.id)
     )
 
     for (animal in animals) {
@@ -190,9 +198,9 @@ fun main() {
     val ageComparator: Comparator<Animal> = Comparator { a, b -> a.age - b.age }
 
     val dogs: List<Dog> = listOf(
-        Dog("Rex", "Labrador", 8, 30.0, true),
-        Dog("Puppy", "Beagle", 1, 5.0, false),
-        Dog("Old Boy", "Poodle", 14, 12.0, true)
+        Dog("Rex", "Labrador", 8, 30.0, true, owner.id),
+        Dog("Puppy", "Beagle", 1, 5.0, false, null),
+        Dog("Old Boy", "Poodle", 14, 12.0, true, null)
     )
 
     val sorted = dogs.sortedWith(ageComparator)
@@ -225,6 +233,38 @@ fun main() {
 
     owner.address = "LA"
     owner.address = "New york"
+
+
+    println("===============")
+
+    val department = VetClinic.Department("vet department", vet)
+    val shift = clinic?.Shift(vet, 1, 13)
+
+    println(department)
+    println(shift)
+
+    println(owner.numberOfPets())
+    println(dog.isElderly())
+
+    val appointments: List<Appointment> = listOf(appointment1, appointment2)
+    println(appointments.totalRevenue())
+
+    println(department.name.toTitleCase())
+
+    val money1 = Money(BigDecimal.valueOf(20L), Currency.getInstance("EUR"))
+    val money2 = Money(BigDecimal.valueOf(10L), Currency.getInstance("EUR"))
+    val money3 = Money(BigDecimal.valueOf(10L), Currency.getInstance("USD"))
+
+    println(money1 + money2)
+    println(money1 - money2)
+    println(money1 * 10)
+    println(money1 > money2)
+
+    try {
+        money1 + money3
+    } catch (e: IllegalArgumentException) {
+        println(e.message)
+    }
 
 
 }

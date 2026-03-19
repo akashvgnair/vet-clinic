@@ -8,7 +8,7 @@ interface Repository<T> {
     fun delete(id: String): Boolean
 }
 
-class AnimalRepository: Repository<Animal> {
+object AnimalRepository: Repository<Animal> {
     private val animals: MutableMap<String, Animal> = mutableMapOf()
     
     override fun save(item: Animal) {
@@ -23,12 +23,16 @@ class AnimalRepository: Repository<Animal> {
        return animals.values.toList()
     }
 
+    fun findAllByOwnerId(ownerId: OwnerId): List<Animal> {
+        return findAll().filter { it.ownerId ==  ownerId}
+    }
+
     override fun delete(id: String): Boolean {
         return animals.remove(id) != null
     }
 }
 
-class OwnerRepository: Repository<Owner> {
+object OwnerRepository: Repository<Owner> {
     private val owners: MutableMap<String, Owner> = mutableMapOf()
 
     override fun save(item: Owner) {
@@ -48,7 +52,7 @@ class OwnerRepository: Repository<Owner> {
     }
 }
 
-class AppointmentRepository: Repository<Appointment> {
+object AppointmentRepository: Repository<Appointment> {
     private val appointments: MutableMap<String, Appointment> = mutableMapOf()
 
     override fun save(item: Appointment) {

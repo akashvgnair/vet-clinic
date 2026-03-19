@@ -1,6 +1,8 @@
 package com.akashvgnair.vetClinic.oops
 
 import com.akashvgnair.vetClinic.oops.AppointmentType.*
+import java.util.Locale
+import java.util.Locale.getDefault
 
 class Appointment(
     override val description: String,
@@ -33,4 +35,16 @@ class Appointment(
             return counter
         }
     }
+
+    init {
+        AppointmentRepository.save(this)
+    }
+}
+
+fun List<Appointment>.totalRevenue(): Double {
+    return this.sumOf { it.calculateCost() }
+}
+
+fun String.toTitleCase(): String {
+    return this.split(" ").joinToString(" ") { word -> word.replaceFirstChar { it.titlecase() } }
 }
