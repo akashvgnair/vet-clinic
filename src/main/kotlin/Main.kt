@@ -7,11 +7,16 @@ import com.akashvgnair.vetClinic.oops.Billable
 import com.akashvgnair.vetClinic.oops.Bird
 import com.akashvgnair.vetClinic.oops.Cage
 import com.akashvgnair.vetClinic.oops.Cat
+import com.akashvgnair.vetClinic.oops.DashboardUpdater
 import com.akashvgnair.vetClinic.oops.Dog
 import com.akashvgnair.vetClinic.oops.EmailSender
+import com.akashvgnair.vetClinic.oops.EmergencyPricing
+import com.akashvgnair.vetClinic.oops.FactoryProvider
+import com.akashvgnair.vetClinic.oops.InventoryTracker
 import com.akashvgnair.vetClinic.oops.MedicalHistory
 import com.akashvgnair.vetClinic.oops.MedicalRecord
 import com.akashvgnair.vetClinic.oops.Money
+import com.akashvgnair.vetClinic.oops.NotificationService
 import com.akashvgnair.vetClinic.oops.Owner
 import com.akashvgnair.vetClinic.oops.PaymentResult
 import com.akashvgnair.vetClinic.oops.Printable
@@ -19,6 +24,7 @@ import com.akashvgnair.vetClinic.oops.Receptionist
 import com.akashvgnair.vetClinic.oops.Reptile
 import com.akashvgnair.vetClinic.oops.SmsSender
 import com.akashvgnair.vetClinic.oops.StaffMember
+import com.akashvgnair.vetClinic.oops.StandardPricing
 import com.akashvgnair.vetClinic.oops.Technician
 import com.akashvgnair.vetClinic.oops.Treatment
 import com.akashvgnair.vetClinic.oops.VetClinic
@@ -267,4 +273,21 @@ fun main() {
     }
 
 
+    println("==================")
+    println(clinic?.calculateBill(appointment1))
+    clinic?.pricingStrategy = EmergencyPricing
+    println(clinic?.calculateBill(appointment1))
+
+    clinic?.bookAppointment(appointment1)
+    clinic?.addListener(DashboardUpdater)
+    clinic?.bookAppointment(appointment1)
+    clinic?.addListener(NotificationService)
+    clinic?.addListener(InventoryTracker)
+    clinic?.bookAppointment(appointment1)
+    clinic?.removeListener(NotificationService)
+    clinic?.bookAppointment(appointment1)
+
+
+    val tuffyDog = FactoryProvider.getFactory("dog").create("Tuffy", "bulldog", 12, 10.2, null)
+    println(tuffyDog.species)
 }
